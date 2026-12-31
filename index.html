@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#AAB8C9">
+<meta name="description" content="Ardi Cloud — panel, VPS, dan layanan digital dengan informasi paket yang jelas.">
+<title>Ardi Cloud — Digital Services</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root{color-scheme:light;--bg:#AAB8C9;--paper:#fff;--paper-soft:#eef2f8;--ink:#172033;--muted:#68748a;--line:#e1e7f0;--blue:#3b5ba9;--blue-dark:#2c4480;--teal:#138c83;--mint:#dff3ee;--blue-soft:#e9edf9;--radius:18px;--shadow:0 18px 55px rgba(27,43,76,.09);--font:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:hidden}
+body{margin:0;min-width:320px;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{cursor:pointer}
+::selection{background:#cdd9ff;color:#172033}
+.container{width:min(1160px,calc(100% - 48px));margin-inline:auto}
+.loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#AAB8C9;transition:opacity .35s,visibility .35s}
+.loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-inner{display:grid;justify-items:center;gap:12px}
+.loader-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:var(--ink);color:#fff;font:800 21px Manrope}
+.loader-line{width:140px;height:4px;border-radius:9px;background:#dce3ef;overflow:hidden;position:relative}
+.loader-fill{display:block;width:0%;height:100%;background:var(--blue);border-radius:9px}
+.loader-line.done .loader-fill:after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;background:rgba(255,255,255,.7);border-radius:9px;animation:loadShine 1.2s ease-in-out}
+@keyframes loadShine{0%{left:-40%;opacity:0}20%{opacity:1}100%{left:110%;opacity:0}}
+.loader-pct{font-size:10px;font-weight:700;color:var(--muted)}
+.loader-label{font-size:9px;font-weight:800;letter-spacing:.2em;color:var(--muted)}
+.site-header{position:sticky;top:0;z-index:50;background:rgba(170,184,201,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(220,227,238,.8);transition:box-shadow .2s}
+.site-header.scrolled{box-shadow:0 8px 28px rgba(27,43,76,.07)}
+.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:var(--ink);color:white;font:800 19px Manrope;box-shadow:0 6px 14px #17203320}
+.brand-name{display:block;font:800 14px Manrope;letter-spacing:.075em;line-height:1.2}
+.brand-sub{display:block;margin-top:4px;color:#7b879b;font-size:9px;font-weight:700;letter-spacing:.15em}
+.nav-links{display:flex;align-items:center;gap:7px}
+.nav-links a{padding:10px 13px;border-radius:9px;color:#59657a;font-size:12px;font-weight:700;transition:.2s}
+.nav-links a:hover{background:#eaf0fb;color:var(--blue)}
+.nav-cta{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:0 16px;border-radius:10px;background:var(--blue);color:white;font-size:11px;font-weight:800;box-shadow:0 6px 16px #3b5ba926;transition:.2s}
+.nav-cta:hover,.button-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.menu-toggle{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);font-size:19px}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);align-items:center;gap:60px;padding:78px 0 64px}
+.hero:before{content:"";position:absolute;z-index:-1;width:430px;height:430px;right:-150px;top:5px;border-radius:50%;background:radial-gradient(circle,#C0CAD7 0,#B5C1D0 48%,transparent 72%)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.eyebrow:before{content:"";width:22px;height:2px;border-radius:2px;background:var(--teal)}
+.hero h1{max-width:670px;margin:19px 0 17px;font:800 clamp(43px,6vw,72px)/1.03 Manrope;letter-spacing:-.065em}
+.hero h1 span{color:var(--blue)}
+.hero-copy{max-width:530px;margin:0;color:var(--muted);font-size:14px;line-height:1.9}
+.hero-copy strong{color:#263a64;font-weight:800}
+.hero-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:28px}
+.button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border:1px solid #d8e0ec;border-radius:10px;background:white;color:#33415b;font-size:11px;font-weight:800;transition:.2s}
+.button:hover{border-color:#b7c7e5;background:#fafdff;transform:translateY(-1px)}
+.button-primary{border-color:var(--blue);background:var(--blue);color:white;box-shadow:0 8px 18px #3b5ba925}
+.hero-note{display:flex;align-items:center;gap:9px;margin-top:22px;color:#7a879a;font-size:10px;font-weight:600}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#19a58e;box-shadow:0 0 0 4px #19a58e19}
+.hero-visual{position:relative;min-height:355px;display:grid;place-items:center}
+.cloud-scene{position:relative;width:min(430px,100%);height:330px}
+.scene-glow{position:absolute;inset:24px 18px 16px;border-radius:32px;background:#16294B;transform:rotate(-4deg)}
+.cloud-panel{position:absolute;inset:30px 18px 24px;padding:23px;border:1px solid #16294B;border-radius:22px;background:#16294B;box-shadow:0 24px 60px rgba(22,41,75,.15);color:#FFFFFF}
+.panel-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:17px;border-bottom:1px solid #1F3A66}
+.panel-brand{display:flex;align-items:center;gap:9px;font:800 11px Manrope;letter-spacing:.07em;color:#FFFFFF}
+.panel-brand-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#1F3A66;color:#FFFFFF;font-size:13px}
+.panel-status{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:20px;background:#1F3A66;color:#FFFFFF;font-size:8px;font-weight:800;letter-spacing:.08em}
+.panel-status:before{content:"";width:5px;height:5px;border-radius:50%;background:#FFFFFF}
+.panel-title{margin:20px 0 4px;font:800 23px Manrope;letter-spacing:-.045em;color:#FFFFFF}
+.panel-caption{margin:0;color:#C7D2E8;font-size:10px}
+.service-list{display:grid;gap:9px;margin-top:21px}
+.service-row{display:flex;align-items:center;gap:11px;padding:10px 11px;border:1px solid #1F3A66;border-radius:11px;background:#1F3A66}
+.service-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#16294B;color:#FFFFFF;font-size:12px;font-weight:800}
+.service-row:nth-child(2) .service-icon{background:#16294B;color:#FFFFFF}
+.service-row:nth-child(3) .service-icon{background:#16294B;color:#FFFFFF}
+.service-meta{flex:1;min-width:0}
+.service-meta b{display:block;font-size:10px;color:#FFFFFF}
+.service-meta span{display:block;color:#C7D2E8;font-size:8px}
+.service-arrow{color:#C7D2E8;font-size:16px}
+.scene-chip{position:absolute;right:-3px;bottom:1px;padding:11px 14px;border:1px solid #16294B;border-radius:12px;background:#16294B;box-shadow:0 12px 30px #1f3a6618;color:#FFFFFF}
+.scene-chip b{display:block;color:#FFFFFF;font:800 17px Manrope}
+.scene-chip span{display:block;color:#C7D2E8;font-size:8px;font-weight:700;letter-spacing:.08em}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:0 auto 75px;border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 8px 26px rgba(27,43,76,.035)}
+.metric{padding:19px 24px}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric strong{display:block;color:var(--ink);font:800 25px/1.2 Manrope;letter-spacing:-.04em}
+.metric strong .count-up{color:var(--blue)}
+.metric span{display:block;margin-top:5px;color:#7b879a;font-size:10px}
+.catalog{padding:4px 0 82px}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:25px}
+.section-heading h2{margin:9px 0 0;font:800 clamp(28px,4vw,41px)/1.12 Manrope;letter-spacing:-.055em}
+.section-heading p{max-width:390px;margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.catalog-tools{display:flex;align-items:center;gap:12px;margin:22px 0 13px}
+.search-wrap{position:relative;flex:1;min-width:0}
+.search-wrap:before{content:"⌕";position:absolute;left:15px;top:5px;color:#8995a9;font-size:23px}
+.search-wrap input{width:100%;height:47px;padding:0 15px 0 43px;border:1px solid #dfe5ef;border-radius:11px;outline:none;background:white;color:var(--ink);font-size:12px;transition:.2s}
+.search-wrap input::placeholder{color:#9aa5b5}
+.search-wrap input:focus{border-color:#8ba4e4;box-shadow:0 0 0 3px #3b5ba914}
+.product-count{white-space:nowrap;color:#8792a4;font-size:10px}
+.category-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:thin;scrollbar-color:#c4cede transparent}
+.category-tabs button{flex:0 0 auto;padding:8px 13px;border:1px solid #dfe5ef;border-radius:8px;background:white;color:#68758b;font-size:10px;font-weight:800;transition:.2s}
+.category-tabs button:hover,.category-tabs button.active{border-color:var(--blue);background:var(--blue);color:white}
+.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.product-card{position:relative;min-width:0;padding:19px;border:1px solid #e2e8f1;border-radius:14px;background:white;transition:transform .22s,border-color .22s,box-shadow .22s}
+.product-card:hover{transform:translateY(-3px);border-color:#c5d2ec;box-shadow:0 13px 30px rgba(35,63,118,.08)}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s cubic-bezier(0.22,1,0.36,1),transform .7s cubic-bezier(0.22,1,0.36,1);will-change:opacity,transform}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.product-card.reveal{transition:opacity .7s cubic-bezier(0.22,1,0.36,1),transform .7s cubic-bezier(0.22,1,0.36,1),border-color .2s,box-shadow .2s}
+.product-card.reveal.visible{opacity:1;transform:translateY(0)}
+.product-card.reveal.visible:hover{transform:translateY(-3px)}
+.product-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.product-category{color:var(--blue);font-size:9px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.product-label{padding:4px 7px;border-radius:5px;background:#f0f3f8;color:#8290a3;font-size:8px;font-weight:800}
+.product-card h3{margin:15px 0 5px;font:800 16px/1.35 Manrope;letter-spacing:-.03em}
+.product-desc{min-height:36px;margin:0;color:#778398;font-size:10px;line-height:1.7}
+.product-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0}
+.spec{min-width:0;padding:8px;border:1px solid #edf0f5;border-radius:8px;background:#f8f9fc}
+.spec span{display:block;color:#8b96a8;font-size:11px;font-weight:700}
+.spec b{display:block;overflow-wrap:anywhere;color:#33415a;font-size:16px;font-weight:800}
+.product-bottom{display:flex;justify-content:space-between;align-items:end;gap:9px;padding-top:13px;border-top:1px solid #edf0f5}
+.product-price{color:var(--blue-dark);font:800 19px/1.2 Manrope;letter-spacing:-.04em}
+.product-price small{display:block;margin-top:4px;color:#929daf;font:600 8px var(--font);letter-spacing:0}
+.order-button{min-height:36px;padding:0 13px;border:0;border-radius:8px;background:#eaf0ff;color:var(--blue-dark);font-size:10px;font-weight:800;transition:.2s}
+.order-button:hover{background:var(--blue);color:white}
+.empty-state{display:none;padding:38px 15px;border:1px dashed #cbd4e2;border-radius:12px;color:var(--muted);text-align:center;font-size:12px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:0 0 80px}
+.info-card{padding:21px;border:1px solid var(--line);border-radius:14px;background:white}
+.info-icon{width:34px;height:34px;display:grid;place-items:center;margin-bottom:15px;border-radius:10px;background:var(--blue-soft);color:var(--blue);font:800 10px Manrope}
+.info-card:nth-child(2) .info-icon{background:var(--mint);color:var(--teal)}
+.info-card:nth-child(3) .info-icon{background:#f4edf9;color:#8b5fa8}
+.info-card h3{margin:0 0 6px;font:800 13px Manrope}
+.info-card p{margin:0;color:#778398;font-size:10px;line-height:1.8}
+.faq{padding:0 0 80px}
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-question{width:100%;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 0;border:0;background:none;text-align:left;color:var(--ink);font-size:12px;font-weight:800}
+.faq-question:hover{color:var(--blue)}
+.faq-symbol{color:var(--blue);font-size:18px;transition:transform .2s}
+.faq-answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.faq-answer>div{overflow:hidden}
+.faq-answer p{max-width:720px;margin:0;color:#778398;font-size:11px;line-height:1.85}
+.faq-item.open .faq-answer{grid-template-rows:1fr}
+.faq-item.open .faq-answer>div{padding:0 0 16px}
+.faq-item.open .faq-symbol{transform:rotate(45deg)}
+.footer{padding:29px 0;border-top:1px solid var(--line);background:#91A1B5}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.footer-brand{color:var(--ink);font:800 13px Manrope;letter-spacing:.07em}
+.footer-note{margin-top:4px;color:#8792a4;font-size:9px}
+.footer-links{display:flex;gap:17px;flex-wrap:wrap}
+.footer-links a{color:#68758b;font-size:10px;font-weight:700}
+.footer-links a:hover{color:var(--blue)}
+.back-top{position:fixed;right:18px;bottom:18px;z-index:40;width:41px;height:41px;border:1px solid #d9e1ed;border-radius:11px;background:white;color:var(--blue);font-size:17px;box-shadow:0 7px 20px #1d31531a;opacity:0;visibility:hidden;transform:translateY(7px);transition:.2s}
+.back-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+.music-toggle{position:fixed;left:17px;bottom:18px;z-index:45;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid #dbe3ef;border-radius:22px;background:rgba(255,255,255,.94);color:#4b5c79;font-size:10px;font-weight:800;box-shadow:0 7px 22px #1d31531a;backdrop-filter:blur(10px)}
+.music-toggle .music-icon{font-size:13px;color:var(--blue)}
+.music-toggle.playing{border-color:#b8dcd4;background:#f1fbf8;color:#147b70}
+.music-toggle.playing .music-icon{color:#138c83}
+@media(max-width:900px){.hero{gap:28px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ .container{width:min(calc(100% - 30px),560px)}
+ .nav{min-height:65px}
+ .nav-links{display:none;position:absolute;top:64px;left:15px;right:15px;padding:9px;border:1px solid var(--line);border-radius:12px;background:white;box-shadow:var(--shadow)}
+ .nav-links.open{display:grid;gap:2px}
+ .nav-links a{padding:12px}
+ .nav-cta{display:none}.menu-toggle{display:grid;place-items:center}
+ .hero{grid-template-columns:1fr;gap:5px;padding:53px 0 38px}
+ .hero h1{font-size:clamp(40px,10.5vw,57px)}
+ .hero-copy{font-size:13px}
+ .hero-visual{min-height:300px}
+ .cloud-scene{height:300px}
+ .cloud-panel{inset:23px 12px 20px;padding:19px}
+ .scene-glow{inset:19px 12px 15px}
+ .scene-chip{right:0;bottom:0}
+ .metrics{margin-bottom:58px}
+ .metric{padding:15px 11px}
+ .metric strong{font-size:21px}
+ .metric span{font-size:9px;line-height:1.45}
+ .section-heading{align-items:start;flex-direction:column;gap:9px}
+ .section-heading p{font-size:11px}
+ .catalog{padding-bottom:59px}
+ .catalog-tools{align-items:stretch;flex-direction:column;gap:7px}
+ .product-count{align-self:flex-end}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .product-card{padding:13px 11px;border-radius:11px}
+ .product-card h3{font-size:14px;margin-top:13px}
+ .product-desc{font-size:9px;min-height:45px}
+ .product-specs{gap:5px}
+ .spec{padding:7px 6px}
+ .spec b{font-size:15px}
+ .product-price{font-size:16px}
+ .order-button{padding:0 9px;font-size:9px}
+ .info-grid{grid-template-columns:1fr;gap:9px;margin-bottom:59px}
+ .info-card{display:grid;grid-template-columns:36px 1fr;column-gap:11px;padding:16px}
+ .info-icon{grid-row:span 2;margin:0}
+ .faq{padding-bottom:60px}
+ .nav-links{max-height:calc(100dvh - 82px);overflow:auto}
+}
+@media(max-width:370px){
+ .container{width:calc(100% - 24px)}
+ .product-grid{grid-template-columns:1fr}
+ .product-card{padding:16px}
+ .product-desc{min-height:0}
+ .hero h1{font-size:39px}
+ .metric{padding:13px 7px}.metric strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .product-card.reveal{opacity:1;transform:none}
+}
+.hero-visual{min-height:0 !important;overflow:visible !important;margin-bottom:18px}
+.cloud-scene{width:min(430px,100%) !important;height:auto !important;overflow:visible !important}
+.scene-glow{inset:10px 12px 10px !important}
+.cloud-panel{position:relative !important;inset:auto !important;margin:16px 12px 0 !important}
+.service-list{margin-bottom:4px}
+.scene-chip{position:relative !important;right:auto !important;bottom:auto !important;width:fit-content;margin:12px 12px 0 auto !important;z-index:3}
+.metrics{margin-top:8px !important}
+.music-toggle{left:auto !important;right:14px !important;bottom:14px !important;padding:0 11px !important;font-size:9px !important;opacity:.92}
+.back-top{right:auto !important;left:14px !important;bottom:14px !important}
+.start-desc{margin:4px 0 0;color:#68748a;font-size:12px;font-weight:600}
+.start-btn{margin-top:18px;min-height:48px;padding:0 32px;border:0;border-radius:99px;background:#3b5ba9;color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em;box-shadow:0 10px 24px rgba(59,91,169,.35);cursor:pointer;transition:transform .2s,background .2s,opacity .2s}
+.start-btn:hover{background:#2c4480;transform:translateY(-1px)}
+.start-btn:active{transform:scale(.97)}
+.start-btn:disabled{opacity:.55;cursor:default;transform:none}
+.start-note{margin-top:10px;color:#8290a4;font-size:9px;font-weight:600;letter-spacing:.06em}
+.loader-inner{padding:24px;text-align:center}
+.metric strong,.metric strong .count-up{font-size:26px !important;font-weight:800 !important;line-height:1.2 !important;color:#172033 !important}
+@media(max-width:650px){
+  .metric strong,.metric strong .count-up{font-size:22px !important}
+  .metric span{font-size:10px !important}
+}
+</style>
+</head>
+<body class="locked">
+<div class="loader" id="loader" aria-label="Memuat website">
+  <div class="loader-inner">
+    <div class="loader-mark">A</div>
+    <div class="loader-line" id="loaderLine"><span class="loader-fill" id="loaderFill"></span></div>
+    <span class="loader-pct" id="loaderPct">0%</span>
+    <div class="loader-label">ARDI CLOUD</div>
+    <p class="start-desc">Kebutuhan Hosting, Simpel Fast.</p>
+    <button class="start-btn" id="startBtn" type="button">▶ &nbsp;Start</button>
+    <span class="start-note" id="startNote">Klik untuk masuk</span>
+  </div>
+</div>
+<header class="site-header" id="siteHeader">
+ <div class="container nav">
+  <a class="brand" href="#" aria-label="Ardi Cloud beranda"><span class="brand-mark">A</span><span><span class="brand-name">ARDI CLOUD</span><span class="brand-sub">DIGITAL SERVICES</span></span></a>
+  <nav class="nav-links" id="navLinks" aria-label="Navigasi utama"><a href="#produk">Produk</a><a href="#keunggulan">Informasi</a><a href="#faq">FAQ</a></nav>
+  <a class="nav-cta" href="https://t.me/ArdiOffc_BOT" target="_blank" rel="noopener">Hubungi Admin ↗</a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+ </div>
+</header>
+<main>
+<section class="container hero">
+ <div class="hero-content">
+  <div class="eyebrow">ARDI CLOUD · DIGITAL SERVICES</div>
+  <h1>Digital needs,<br><span>made simple.</span></h1>
+  <p class="hero-copy"><strong>Harga jelas. Pilihan lengkap. Bantuan langsung.</strong><br>Temukan panel, VPS, dan kebutuhan digital lainnya. Bandingkan paket, cek spesifikasi, lalu konfirmasi pesanan langsung kepada admin.</p>
+  <div class="hero-actions"><a class="button button-primary" href="#produk">Jelajahi produk <span aria-hidden="true">→</span></a><a class="button" href="https://t.me/ArdiOffc_BOT" target="_blank" rel="noopener">Kontak Telegram ↗</a></div>
+  <div class="hero-note"><span class="status-dot"></span> Satu tempat untuk kebutuhan digital kamu</div>
+ </div>
+ <div class="hero-visual" aria-label="Ringkasan layanan Ardi Cloud">
+  <div class="cloud-scene"><div class="scene-glow"></div><div class="cloud-panel">
+   <div class="panel-top"><div class="panel-brand"><span class="panel-brand-icon">A</span> ARDI CLOUD</div><span class="panel-status">SERVICE CATALOG</span></div>
+   <h2 class="panel-title">Everything you need.</h2><p class="panel-caption">Pilih layanan sesuai kebutuhanmu.</p>
+   <div class="service-list">
+    <div class="service-row"><span class="service-icon">▤</span><span class="service-meta"><b>Game &amp; Bot Panel</b><span>Resource fleksibel, pilihan paket</span></span><span class="service-arrow">↗</span></div>
+    <div class="service-row"><span class="service-icon">⌘</span><span class="service-meta"><b>Virtual Private Server</b><span>Opsi resource untuk berbagai kebutuhan</span></span><span class="service-arrow">↗</span></div>
+    <div class="service-row"><span class="service-icon">✳</span><span class="service-meta"><b>Digital Services</b><span>Produk dan bantuan dalam satu katalog</span></span><span class="service-arrow">↗</span></div>
+   </div>
+  </div><div class="scene-chip"><b>ARDI CLOUD</b><span>BUILT FOR YOUR DIGITAL WORK</span></div></div>
+ </div>
+</section>
+<section class="container metrics" aria-label="Ringkasan katalog">
+ <div class="metric"><strong><span class="count-up" id="categoryMetric" data-count="0">0</span></strong><span>Kategori layanan</span></div>
+ <div class="metric"><strong><span class="count-up" id="productMetric" data-count="0">0</span></strong><span>Pilihan paket</span></div>
+ <div class="metric"><strong>Rp500</strong><span>Harga mulai dari</span></div>
+</section>
+<section class="container catalog" id="produk">
+ <div class="section-heading"><div><div class="eyebrow">PRODUCT CATALOG</div><h2>Find your right plan.</h2></div><p>Gunakan pencarian atau filter kategori untuk menemukan layanan yang kamu butuhkan.</p></div>
+ <div class="catalog-tools"><label class="search-wrap"><input id="searchInput" type="search" placeholder="Cari nama produk atau kategori..." autocomplete="off" aria-label="Cari produk"></label><span class="product-count" id="productCount" aria-live="polite"></span></div>
+ <div class="category-tabs" id="categoryTabs" aria-label="Filter kategori">
+  <button class="active" data-category="all" type="button">Semua</button><button data-category="private" type="button">Panel Privat</button><button data-category="legal" type="button">Panel Legal</button><button data-category="panel_access" type="button">Akses Panel</button><button data-category="role" type="button">Role APK</button><button data-category="apkbug" type="button">APK BUG</button><button data-category="bug" type="button">Jasa Bug</button><button data-category="jasher" type="button">Jasher</button><button data-category="jasa_promosi" type="button">Jasa Promosi</button><button data-category="botjasher" type="button">Bot Jasher</button><button data-category="alightmotion" type="button">Alight Motion</button><button data-category="vps" type="button">VPS</button><button data-category="akses_vps" type="button">Akses VPS</button><button data-category="script" type="button">Script</button><button data-category="sewa_bot" type="button">Sewa Bot</button><button data-category="murid_badak" type="button">Murid Badak</button>
+ </div>
+ <div class="product-grid" id="productGrid"></div><div class="empty-state" id="emptyState">Produk tidak ditemukan. Coba kata kunci atau kategori lain.</div>
+</section>
+<section class="container info-grid" id="keunggulan">
+ <article class="info-card"><div class="info-icon">01</div><h3>Informasi paket jelas</h3><p>Nama produk dan harga ditampilkan agar kamu bisa membandingkan sebelum memesan.</p></article>
+ <article class="info-card"><div class="info-icon">02</div><h3>Pemesanan praktis</h3><p>Pilih paket, lanjutkan ke WhatsApp, lalu konfirmasi detail pesanan dengan admin.</p></article>
+ <article class="info-card"><div class="info-icon">03</div><h3>Bantuan admin</h3><p>Tanyakan spesifikasi, ketersediaan, dan ketentuan layanan sebelum pembayaran.</p></article>
+</section>
+<section class="container faq" id="faq">
+ <div class="section-heading"><div><div class="eyebrow">HELP CENTER</div><h2>Need to know.</h2></div></div>
+ <div class="faq-list">
+  <article class="faq-item"><button class="faq-question" type="button" aria-expanded="false">Bagaimana cara memesan produk?<span class="faq-symbol">+</span></button><div class="faq-answer"><div><p>Pilih produk, tekan tombol Pesan, lalu kirim format pesanan melalui WhatsApp. Admin akan membantu konfirmasi detail dan ketersediaan.</p></div></div></article>
+  <article class="faq-item"><button class="faq-question" type="button" aria-expanded="false">Apakah harga bisa berubah?<span class="faq-symbol">+</span></button><div class="faq-answer"><div><p>Harga dapat berubah sewaktu-waktu. Pastikan mengonfirmasi harga terbaru kepada admin sebelum melakukan pembayaran.</p></div></div></article>
+  <article class="faq-item"><button class="faq-question" type="button" aria-expanded="false">Bagaimana jika mengalami kendala?<span class="faq-symbol">+</span></button><div class="faq-answer"><div><p>Hubungi admin dengan menyertakan nama produk dan informasi kendala agar pesanan dapat diperiksa.</p></div></div></article>
+ </div>
+</section>
+</main>
+<footer class="footer"><div class="container footer-inner">
+ <div><div class="footer-brand">ARDI CLOUD</div><div class="footer-note">Digital Services &amp; Hosting Solutions</div></div>
+ <div class="footer-links"><a href="https://t.me/ArdiOffc_BOT" target="_blank" rel="noopener">Telegram ↗</a><a href="#produk">Produk</a><a href="#faq">Bantuan</a></div>
+ <div class="footer-note">© <span id="year"></span> Ardi Cloud</div>
+</div></footer>
+<button class="back-top" id="backTop" type="button" aria-label="Kembali ke atas">↑</button>
+<audio id="bgm" src="musik.mp3" loop preload="auto"></audio>
+<script>
+"use strict";
+const WHATSAPP_ADMIN="6285191083675";
+const categoryNames={private:"Panel Privat",legal:"Panel Legal",panel_access:"Akses Panel",role:"Role APK",apkbug:"APK BUG",bug:"Jasa Bug",jasher:"Jasher",jasa_promosi:"Jasa Promosi",botjasher:"Bot Jasher",alightmotion:"Alight Motion",vps:"VPS",akses_vps:"Akses VPS",script:"Script",sewa_bot:"Sewa Bot",murid_badak:"Murid Badak"};
+const catalogData={
+ panel_privat:{
+  "1gb":{name:"1GB",price:500,ram:1024,disk:1024,cpu:40,garansi:30},
+  "2gb":{name:"2GB",price:600,ram:2048,disk:2048,cpu:60,garansi:30},
+  "3gb":{name:"3GB",price:700,ram:3072,disk:3072,cpu:80,garansi:30},
+  "4gb":{name:"4GB",price:1000,ram:4096,disk:4096,cpu:100,garansi:30},
+  "5gb":{name:"5GB",price:1500,ram:5120,disk:5120,cpu:120,garansi:30},
+  "6gb":{name:"6GB",price:1800,ram:6144,disk:6144,cpu:140,garansi:30},
+  "7gb":{name:"7GB",price:2000,ram:7168,disk:7168,cpu:160,garansi:30},
+  "8gb":{name:"8GB",price:3000,ram:8192,disk:8192,cpu:180,garansi:30},
+  unlimited:{name:"Unlimited",price:5000,ram:0,disk:0,cpu:0,garansi:30}
+ },
+ panel_legal:{
+  "1gb":{name:"1GB",price:1500,ram:1024,disk:1024,cpu:40,garansi:30},
+  "2gb":{name:"2GB",price:2000,ram:2048,disk:2048,cpu:60,garansi:30},
+  "3gb":{name:"3GB",price:3000,ram:3072,disk:3072,cpu:80,garansi:30},
+  "4gb":{name:"4GB",price:4000,ram:4096,disk:4096,cpu:100,garansi:30},
+  "5gb":{name:"5GB",price:5000,ram:5120,disk:5120,cpu:120,garansi:30},
+  "6gb":{name:"6GB",price:6000,ram:6144,disk:6144,cpu:140,garansi:30},
+  "7gb":{name:"7GB",price:7000,ram:7168,disk:7168,cpu:160,garansi:30},
+  "8gb":{name:"8GB",price:8000,ram:8192,disk:8192,cpu:180,garansi:30},
+  unlimited:{name:"Unlimited",price:10000,ram:0,disk:0,cpu:0,garansi:30}
+ },
+ panel_access:{
+  reseller:{name:"Reseller Panel",price:8000,role:"Reseller",perks:["Buat panel Pterodactyl GRATIS TANPA BATAS","Pakai command /createpanel"]},
+  admin:{name:"Admin Panel",price:10000,role:"Admin (root_admin)",perks:["Bisa login ke panel & kelola server"],cmd:"buyadmin"},
+  partner:{name:"Partner Panel",price:15000,role:"Partner",perks:["Buat panel Pterodactyl GRATIS TANPA BATAS","Pakai command /createpanel"]},
+  owner:{name:"Owner Panel",price:18000,role:"Owner",perks:["Bisa kelola semua server & user di panel"],cmd:"buyownerpanel"},
+  kanan:{name:"Tangan Kanan",price:20000,role:"Tangan Kanan (Full Access)",perks:["Bisa kelola semua server & user di panel","Akses penuh ke seluruh fitur panel"],cmd:"buytangankanan"},
+  reseller_legal:{name:"Reseller Panel Legal",price:10000,role:"Reseller Panel Legal",perks:["Bisa bikin panel legal gratis tanpa batas","Spek R32 C8, anti delay, anti mokad","Garansi 1 bulan full","Protection on, anti intip/colong script","Support APK, run bot auto fast respon"]},
+  premium_legal:{name:"Premium Panel Legal",price:15000,role:"Premium Panel Legal",perks:["Bisa bikin panel legal gratis tanpa batas","Spek R32 C8, anti delay, anti mokad","Garansi 1 bulan full","Protection on, anti intip/colong script","Support APK, run bot auto fast respon"]}
+ },
+ apkbug:{
+  apkbug:{name:"APK BUG",price:null,manual:true,desc:`[ 𝘀𝗲𝗻𝗱𝗲𝗿 𝗴𝗹𝗼𝗯𝗮𝗹 𝗸𝗵𝘂𝘀𝘂𝘀 𝘃𝗶𝗽 - 𝗼𝘄𝗻𝗲𝗿 ]
+
+Tools / Fitur Apollo ✨
+➡️ Ddos Panel
+➡️ Chat Global
+➡️ Spam ngl
+➡️ Wa Report
+➡️ Nik Detail
+➡️ Osint
+➡️ Anime lover
+➡️ Dll
+Menu Bug Apollo 🌟
+➤ Forclose
+➤ Freeze Home
+➤ Delay Bebas spam
+➤ Delay Invis
+➤ Delay Hard
+➤ Delay x Freeze
+➤ Freze Hard
+➤ Lock Chat
+➤ Delay V2
+➤ Blank Hard
+MENU BUG GROUP 😶‍🌫️
+🌟 Ban Gb V1
+🌟 Report Gb
+🌟 Blank Gb
+🌟 Lock Gb
+🌟 Freeze Gb
+🌟 Band Gb V2`}
+ },
+ ceo:{name:"Ceo Panel",emoji:"🥶",price:25000,role:"Ceo",perks:["Bisa kelola semua server & user di panel","Akses penuh ke seluruh fitur panel"],cmd:"buyceopanel"},
+ role:{
+  member:{name:"Member 5H",price:3000,days:3,perks:["Badge Member 5H di profil","Aktif 5 hari"]},
+  fullup:{name:"Full Up",price:10000,days:0,perks:["Badge Full Up di profil"]},
+  reseller:{name:"Reseller",price:15000,days:0,perks:["Badge Reseller di profil"]},
+  vip:{name:"VIP",price:20000,days:0,perks:["Badge VIP di profil"]},
+  partner:{name:"Partner",price:30000,days:0,perks:["Badge Partner di profil"]},
+  admin:{name:"Admin",price:40000,days:0,perks:["Badge Admin di profil"]},
+  moderator:{name:"Moderator",price:50000,days:0,perks:["Badge Moderator di profil"]},
+  owner:{name:"Owner",price:60000,days:0,perks:["Badge Owner di profil"]},
+  sangraja:{name:"Sang Raja",price:90000,days:0,perks:["Badge Sang Raja di profil (tier tertinggi)"]}
+ },
+ bug:{
+  bug1:{name:"Jasa Bug",price:2000,desc:"Request bug sesuai kebutuhan, proses manual oleh owner."},
+  murbug:{name:"Murid Bug 10k",price:10000,desc:"Murid Bug Whatsapp Bebas Spam Semau lu. Diproses manual oleh owner setelah pembayaran."}
+ },
+ jasher:{},
+ jasa_promosi:{
+  wa:{name:"Jasa Promosi WhatsApp",price:5000,desc:"Dipromosikan ke 100+ channel WhatsApp. Teks promosi dikirim buyer setelah pembayaran."},
+  tele:{name:"Jasa Promosi Telegram",price:3000,desc:"Diposting di channel dan grup Telegram. Teks promosi dikirim buyer setelah pembayaran."}
+ },
+ botjasher:{
+  prem:{name:"Bot Jasher VVIP PREM",price:3000,desc:"Paket PREM bot jasher VVIP."},
+  pro:{name:"Bot Jasher VVIP PRO",price:5000,desc:"Paket PRO bot jasher VVIP."},
+  staff:{name:"Bot Jasher VVIP STAFF",price:10000,desc:"Paket STAFF bot jasher VVIP."}
+ },
+ alightmotion:{
+  premium:{name:"Alight Motion Premium",price:5000,desc:"Alight Motion Premium aktif selama 1 tahun. Setelah bayar, chat owner untuk proses (manual)."},
+  reseller:{name:"Reseller Alight Motion",price:10000,desc:"Akses Reseller Alight Motion. Setelah bayar, chat owner untuk proses (manual)."}
+ },
+ vps:{
+  low_reg:{name:"VPS LOW 4GB Regular",price:7400,desc:"4GB RAM • 2 CPU • 80GB SSD • 4TB BW • Regular\nGaransi Error 7 Hari • Garansi Suspend 7 Hari • Replace 1x"},
+  low_prem:{name:"VPS LOW 4GB Intel Prem",price:7800,desc:"4GB RAM • 2 CPU • 80GB SSD • 4TB BW • Intel Prem\nGaransi Error 7 Hari • Garansi Suspend 7 Hari • Replace 1x"},
+  med_reg:{name:"VPS MEDIUM 8GB Regular",price:9000,desc:"8GB RAM • 4 CPU • 160GB SSD • 5TB BW • Regular\nGaransi Error 7 Hari • Garansi Suspend 7 Hari • Replace 1x"},
+  med_prem:{name:"VPS MEDIUM 8GB Intel Prem",price:9900,desc:"8GB RAM • 4 CPU • 160GB SSD • 5TB BW • Intel Prem\nGaransi Error 7 Hari • Garansi Suspend 7 Hari • Replace 1x"},
+  high_reg:{name:"VPS HIGH 16GB Regular",price:16000,desc:"16GB RAM • 2 CPU • 60GB SSD • 4TB BW • Regular\nGaransi Error 7 Hari • Garansi Suspend 7 Hari • Replace 1x"},
+  high_prem:{name:"VPS HIGH 16GB Intel Prem",price:17500,desc:"16GB RAM • 2 CPU • 60GB SSD • 4TB BW • Intel Prem\nGaransi Error 7 Hari • Garansi Suspend 7 Hari • Replace 1x"}
+ },
+ akses_vps:{
+  reseller:{name:"Reseller VPS",price:7000,desc:"👑 Akses Reseller VPS\n\n✅ Bisa jual VPS ke customer\n✅ Bisa create VPS buat customer\n✅ Cocok buat pemula yang mau jualan\n✅ Modal kecil, untung gede\n\nSetelah bayar, chat owner untuk proses (manual)."},
+  admin:{name:"Partner VPS",price:10000,desc:"👑 Akses Admin VPS\n\n✅ Semua benefit Reseller\n✅ Bisa manage & pantau VPS user\n✅ Bisa buat akun Reseller\n✅ Akses lebih luas dari Reseller\n\nSetelah bayar, chat owner untuk proses (manual)."}
+ },
+ script:{
+  sc1:{name:"SC AUTO ORDER (YANG KU PAKE)",price:15000,manual:true,desc:"SC Auto Order yang gw pake. File dikirim manual oleh owner karena isi sering berubah."},
+  sc2:{name:"SC CPANEL (YANG KU PAKE)",price:10000,manual:true,desc:"SC Cpanel yang gw pake. File dikirim manual oleh owner karena isi sering berubah."},
+  sc3:{name:"SC Auto React Channel",price:1000,url:"https://qu.ax/I7tnA",desc:"Script bot Telegram auto react postingan channel (Node.js)."},
+  sc4:{name:"SC Create Panel via Telegram",price:1000,url:"https://qu.ax/3xIuN",desc:"Bot Telegram reseller panel Pterodactyl, 4 role: Super Owner, Owner, Admin, Reseller (Node.js)."},
+  sc5:{name:"SC Kill Panel",price:1000,url:"https://qu.ax/d8UKf",desc:"Fitur Kill Panel Work"},
+  sc6:{name:"SC MD WA",price:1000,url:"https://qu.ax/5ykk4",desc:"Script bot WA mode Multi Device."},
+  sc7:{name:"SC MD Telegram",price:1000,url:"https://qu.ax/HKf4m",desc:"Script bot mode Multi Device via Telegram."},
+  sc8:{name:"SC Fix Merah V2",price:1000,url:"https://qu.ax/cKzz0",desc:"Script Fix MerahV2."},
+  sc9:{name:"SC Rasuk Bot",price:1000,url:"https://qu.ax/ZWMiK",desc:"Script Rasuk Bot."},
+  sc10:{name:"SC Push CH",price:1000,url:"https://qu.ax/9XBd2",desc:"Script push pesan otomatis ke Channel."},
+  sc11:{name:"SC Join Sebelum Chat",price:1000,url:"https://qu.ax/W3x9B",desc:"Sc Wajib Join Sebelum Chat."},
+  sc12:{name:"SC Build via Panel",price:1000,url:"https://qu.ax/8HaQv",desc:"Build bot langsung lewat panel."},
+  sc13:{name:"Script JPM WA NEW PREMIUM",price:1000,url:"https://qu.ax/XtlbJ",desc:"Script JPM WA NEW PREMIUM."},
+  sc14:{name:"SC DDoS",price:10000,manual:true,desc:"Script DDoS untuk server/panel. File dikirim manual oleh owner setelah bayar."},
+  sc15:{name:"Script Auto Order Nokos",price:5000,manual:true,desc:"Script Auto Order Nokos Premium."},
+  sc16:{name:"Script Payment Premium",price:2000,manual:true,desc:"Script Payment Premium"},
+  sc17:{name:"Script Audio Sticker",price:1000,manual:true,desc:"Script Audio Sticker Premium"},
+  sc18:{name:"Script Label Scam And Faker",price:3000,manual:true,desc:"Script Label Scam And Fake"},
+  sc19:{name:"Script Push Kontak New",price:5000,manual:true,desc:"Script Push Kontak New"},
+  sc20:{name:"Script Auto Order",price:2000,manual:true,desc:"Script Auto Order New Premium"},
+  sc21:{name:"Script Jasa Sher",price:2000,manual:true,desc:"Script Jasa Share"},
+  sc22:{name:"Script Cpanel x Install Panel x Cvps",price:2000,manual:true,desc:"Script Ubot Premium New"},
+  sc23:{name:"Script Ubot Module 2 JT",price:5000,manual:true,desc:"Script Ubot Module 2 JT"},
+  sc24:{name:"Script Jaga Grup",price:2000,manual:true,desc:"Script Jaga Grup"},
+  sc25:{name:"Script Gacha Nokos",price:3000,manual:true,desc:"Script Gacha Nokos."},
+  sc26:{name:"Script Create Premium Alight Motion",price:5000,manual:true,desc:"Script Create Premium Alight Motion."}
+ },
+ sewa_bot:{
+  sewa_bot_1bulan:{name:"🤖 Sewa Bot 1 Bulan",price:15000,desc:"Bebas req Script dri gw atau dari elu. Diproses manual oleh owner setelah pembayaran."},
+  sewa_bot_2bulan:{name:"🤖 Sewa Bot 2 Bulan",price:25000,desc:"Bebas req Script dri gw atau dari elu. Diproses manual oleh owner setelah pembayaran."},
+  sewa_bot_3bulan:{name:"🤖 Sewa Bot 3 Bulan",price:30000,desc:"Bebas req Script dri gw atau dari elu. Diproses manual oleh owner setelah pembayaran."}
+ },
+ murid_badak:{
+  murid_badak:{name:"MURID BADAK WHATSAPP",price:25000,desc:"✅ Keuntungan Buy:\n\n1. Tutorial cara colok haptik, pancake, Ycloud\n2. Tutorial cara upgrade WhatsApp biasa ke centang biru\n3. Racikan badak murni dari sistem WhatsApp API\n4. Tutorial agar device selalu aman dari terdeteksi WhatsApp\n5. Tutorial cara manasin nomor agar fitur Agent AI dan fitur lain muncul"}
+ }
+};
+const categorySource={private:"panel_privat",legal:"panel_legal"};
+const products=[];
+function addProduct(category,key,item,extra){
+  if(!extra){extra={}}
+  var p={category:category,key:key,name:item.name,price:item.price,desc:item.desc||"",url:item.url||null,manual:Boolean(item.manual),role:item.role||null,cmd:item.cmd||null,emoji:item.emoji||null,specs:{}};
+  if(extra.desc){p.desc=extra.desc}
+  if(extra.specs){p.specs=extra.specs}
+  if(item.perks && item.perks.length){p.desc=[p.desc].concat(item.perks).filter(Boolean).join(" • ")}
+  if(item.days!==undefined){p.specs={Durasi:item.days===0?"Permanen":item.days+" hari",Tipe:item.name}}
+  products.push(p);
+}
+for(const entry of Object.entries(categorySource)){
+ const category=entry[0];
+ const source=entry[1];
+ const description=category==="private"?"Panel sendiri, admin cuma 1, anti delay. Garansi 30 hari, klaim via owner.":"Panel resmi, node sendiri, anti suspend. Garansi 30 hari, klaim via owner.";
+ for(const kv of Object.entries(catalogData[source])){
+  const key=kv[0];
+  const item=kv[1];
+  const unlimited=item.ram===0;
+  addProduct(category,key,item,{desc:description,specs:{RAM:unlimited?"Unlimited":(item.ram/1024)+"GB",Disk:unlimited?"Unlimited":(item.disk/1024)+"GB",CPU:unlimited?"Unlimited":item.cpu+"%",Garansi:item.garansi+" hari"}});
+ }
+}
+for(const kv of Object.entries(catalogData.panel_access)){addProduct("panel_access",kv[0],kv[1],{desc:"Role: "+kv[1].role+"."})}
+addProduct("panel_access","ceo",catalogData.ceo,{desc:"Role: "+catalogData.ceo.role+"." })
+for(const kv of Object.entries(catalogData.apkbug)){addProduct("apkbug",kv[0],kv[1],{})}
+for(const kv of Object.entries(catalogData.role)){addProduct("role",kv[0],kv[1],{})}
+for(const category of ["bug","jasher","jasa_promosi","botjasher","alightmotion","vps","akses_vps","script","sewa_bot","murid_badak"]){
+ for(const kv of Object.entries(catalogData[category])){addProduct(category,kv[0],kv[1],{})}
+}
+const dollarSign=function(s,r){if(!r){r=document}return r.querySelector(s)};
+const dollarDollar=function(s,r){if(!r){r=document}return Array.from(r.querySelectorAll(s))};
+const productGrid=dollarSign("#productGrid");
+const searchInput=dollarSign("#searchInput");
+const emptyState=dollarSign("#emptyState");
+const productCount=dollarSign("#productCount");
+let activeCategory="all";
+function rupiah(value){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value)}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,function(ch){var m={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};return m[ch]})}
+function renderProducts(){
+ const keyword=searchInput.value.toLocaleLowerCase("id-ID").trim();
+ const filtered=products.filter(function(p){
+  const cat=categoryNames[p.category]||p.category;
+  const searchable=(p.name+" "+p.desc+" "+cat+" "+Object.entries(p.specs).flat().join(" ")).toLocaleLowerCase("id-ID");
+  return(activeCategory==="all"||p.category===activeCategory)&&searchable.includes(keyword);
+ });
+ productGrid.innerHTML="";productCount.textContent=filtered.length+" dari "+products.length+" produk";
+ filtered.forEach(function(p,index){
+  var specs=Object.entries(p.specs).map(function(kv){return '<div class="spec"><span>'+escapeHTML(kv[0])+'</span><b>'+escapeHTML(kv[1])+'</b></div>'}).join("");
+  const card=document.createElement("article");card.className="product-card reveal";card.style.transitionDelay=Math.min(index%5,4)*55+"ms";
+  card.innerHTML='<div class="product-card-top"><span class="product-category">'+escapeHTML(categoryNames[p.category])+'</span><span class="product-label">PAKET</span></div><h3>'+escapeHTML(p.name)+'</h3><p class="product-desc">'+escapeHTML(p.desc).replace(/\n/g,"<br>")+'</p><div class="product-specs">'+specs+'</div><div class="product-bottom"><div class="product-price">'+(p.price===null||p.price===undefined?'Hubungi Admin':rupiah(p.price))+'<small>'+(p.price===null||p.price===undefined?'Konfirmasi harga':'Harga paket')+'</small></div><button class="order-button" type="button">Pesan ↗</button></div>';
+  dollarSign(".order-button",card).addEventListener("click",function(){orderProduct(p)});productGrid.appendChild(card);
+ });
+ emptyState.style.display=filtered.length?"none":"block";observeReveals();
+}
+function orderProduct(p){
+ const message=["Halo Admin Ardi Cloud, saya ingin bertanya/memesan:","", "Produk: "+p.name, "Kategori: "+categoryNames[p.category], "Harga tertera: "+rupiah(p.price),"","Mohon konfirmasi ketersediaan dan detail paketnya. Terima kasih."].join("\n");
+ const link=document.createElement("a");link.href="https://wa.me/"+WHATSAPP_ADMIN+"?text="+encodeURIComponent(message);link.target="_blank";link.rel="noopener noreferrer";document.body.appendChild(link);link.click();link.remove();
+}
+dollarSign("#categoryTabs").addEventListener("click",function(e){const b=e.target.closest("button[data-category]");if(!b)return;dollarDollar("button",dollarSign("#categoryTabs")).forEach(function(t){t.classList.toggle("active",t===b)});activeCategory=b.dataset.category;renderProducts()});
+searchInput.addEventListener("input",renderProducts);
+dollarDollar(".faq-question").forEach(function(b){b.addEventListener("click",function(){const item=b.closest(".faq-item");const open=item.classList.contains("open")===false;dollarDollar(".faq-item").forEach(function(x){dollarSign(".faq-question",x).setAttribute("aria-expanded","false");x.classList.remove("open")});if(open){item.classList.add("open");b.setAttribute("aria-expanded","true")}} )});
+const menuToggle=dollarSign("#menuToggle");
+const navLinks=dollarSign("#navLinks");
+menuToggle.addEventListener("click",function(){const open=navLinks.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(open));menuToggle.textContent=open?"×":"☰"});
+dollarDollar(".nav-links a").forEach(function(a){a.addEventListener("click",function(){navLinks.classList.remove("open");menuToggle.setAttribute("aria-expanded","false");menuToggle.textContent="☰"})});
+const header=dollarSign("#siteHeader");
+const backTop=dollarSign("#backTop");
+function onScroll(){const y=window.scrollY;header.classList.toggle("scrolled",y>8);backTop.classList.toggle("show",y>500)}
+window.addEventListener("scroll",onScroll,{passive:true});onScroll();backTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+let revealObserver;
+function observeReveals(){
+  if(revealObserver){ revealObserver.disconnect(); }
+  revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add("visible");
+        if(e.target.classList.contains("product-card")){
+          revealObserver.unobserve(e.target);
+        }
+      }
+    });
+  }, {threshold:.15, rootMargin:"0px 0px -30px 0px"});
+  document.querySelectorAll(".hero,.metrics,.info-grid,.faq,.info-card,.faq-item").forEach(function(el){
+    el.classList.add("reveal");
+    revealObserver.observe(el);
+  });
+  document.querySelectorAll(".product-card.reveal").forEach(function(el){
+    revealObserver.observe(el);
+  });
+}
+function runCounters(){
+  const counters = document.querySelectorAll(".count-up");
+  const observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      const el = e.target;
+      const target = Number(el.dataset.count);
+      const start = performance.now();
+      function tick(now){
+        const p = Math.min((now-start)/800, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1-p, 3))).toLocaleString("id-ID");
+        if(p < 1){ requestAnimationFrame(tick); }
+      }
+      requestAnimationFrame(tick);
+      observer.unobserve(el);
+    });
+  }, {threshold:.5});
+  counters.forEach(function(x){ observer.observe(x); });
+}
+dollarSign("#year").textContent=new Date().getFullYear();
+dollarSign("#categoryMetric").dataset.count=String(Object.keys(categoryNames).length);
+dollarSign("#productMetric").dataset.count=String(products.length);
+renderProducts();runCounters();
+
+const bgm=document.getElementById('bgm');
+const startBtn=document.getElementById('startBtn');
+const startNote=document.getElementById('startNote');
+const loader=document.getElementById('loader');
+const loaderLine=document.getElementById('loaderLine');
+const loaderFill=document.getElementById('loaderFill');
+const loaderPct=document.getElementById('loaderPct');
+const LOAD_DURATION=2000;
+
+function finishLoading(){
+  loaderLine.classList.add('done');
+  loader.classList.add('hidden');
+  document.body.classList.remove('locked');
+  setTimeout(function(){ loader.style.display = 'none'; }, 400);
+try{
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if(ctx.state === 'suspended') ctx.resume();
+  if(window._bgmSource) { try{ window._bgmSource.stop(); }catch(e){} }
+  fetch('musik.mp3')
+    .then(function(r){ return r.arrayBuffer(); })
+    .then(function(buf){ return ctx.decodeAudioData(buf); })
+    .then(function(audioBuf){
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuf;
+      src.loop = true;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(0, 0.5);
+      gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 4);
+      window._bgmSource = src;
+    }).catch(function(){});
+}catch(e){}
+}
+function runLoaderAnimation(){
+  const start = performance.now();
+  function tick(now){
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / LOAD_DURATION, 1);
+    const pct = Math.round(progress * 100);
+    loaderFill.style.width = pct + '%';
+    loaderPct.textContent = pct + '%';
+    if(progress < 1){
+      requestAnimationFrame(tick);
+    } else {
+      finishLoading();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+startBtn.addEventListener('click', function(){
+  startBtn.disabled = true;
+  startNote.textContent = 'Memuat...';
+  runLoaderAnimation();
+});
+</script>
+</body>
+</html>
